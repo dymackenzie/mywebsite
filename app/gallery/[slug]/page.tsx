@@ -7,6 +7,10 @@ import { getSeries, getSeriesBySlug } from '@/lib/gallery'
 
 type Params = { params: Promise<{ slug: string }> }
 
+// Every series is a folder known at build time, so anything else is a 404
+// straight away instead of a render on the server.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return getSeries().map((series) => ({ slug: series.slug }))
 }
