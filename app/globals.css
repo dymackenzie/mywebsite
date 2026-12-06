@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
-@custom-variant dark (&:is(.dark *));
 
 @theme {
   /* Earthy palette */
@@ -59,7 +58,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background-color: var(--color-parchment);
     /* Guard against transient horizontal scroll from slide-in animations and
        wide media. `clip` stops sideways scrolling without creating a scroll
@@ -109,10 +107,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
     *,
     ::before,
     ::after {

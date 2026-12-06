@@ -132,7 +132,11 @@ export function BlogSearch({ posts }: Props) {
                 </button>
               </div>
 
-              <ul className="max-h-[50vh] overflow-y-auto py-2" role="listbox">
+              <ul
+                data-lenis-prevent
+                className="max-h-[50vh] overflow-y-auto py-2"
+                role="listbox"
+              >
                 {filtered.length === 0 && (
                   <li className="px-4 py-6 text-center text-sm text-ink-faint">
                     No results
