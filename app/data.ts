@@ -45,7 +45,7 @@ export const PROJECTS: Project[] = [
       "Shelf is a Chrome extension that turns the new tab page into a shelf of books, one for every link, with each cover dyed from the site's icon. You add a book by dragging a link onto the shelf, and the books can be drawn in 3D or flat in 2D. It's plain JavaScript with no framework or build step.",
     link: 'https://github.com/dymackenzie/shelf-newtab',
     video:
-      'https://res.cloudinary.com/dy5qhfyed/video/upload/v1793914740/shelf-demo_rc9cz6.mp4',
+      'https://res.cloudinary.com/dy5qhfyed/video/upload/v1796852530/shelf-demo-v2_chf0va.mp4',
     id: 'project7',
   },
   {
@@ -80,16 +80,6 @@ export const PROJECTS: Project[] = [
     video:
       'https://res.cloudinary.com/dy5qhfyed/video/upload/v1770631712/immigr8_product_dppzmb.mp4',
     id: 'project5',
-  },
-  {
-    name: 'Poopyhead',
-    description: 'A multiplayer online card game.',
-    longDescription:
-      'Poopyhead is a multiplayer online card game built with React and Node.js. Built as a passion project, it features real-time gameplay where players can join rooms and compete against each other. The game includes a variety of cards with different effects, and the backend is powered by WebSockets for seamless communication between players.',
-    link: 'https://poopyhead-mcq8.onrender.com',
-    video:
-      'https://res.cloudinary.com/dy5qhfyed/video/upload/v1779998419/poopyhead_tfnb9j.mp4',
-    id: 'project6',
   },
   {
     name: 'Python Chess Engine',
