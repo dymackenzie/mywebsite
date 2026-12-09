@@ -287,7 +287,7 @@ function Experience() {
                 <span className="field-note col-span-2 text-ink-faint transition-colors group-hover:text-moss-600">
                   0{i + 1}
                 </span>
-                <span className="col-span-7 font-serif text-xl text-ink transition-transform duration-300 group-hover:translate-x-1 sm:text-2xl">
+                <span className="col-span-5 font-serif text-xl text-ink transition-transform duration-300 group-hover:translate-x-1 sm:col-span-7 sm:text-2xl">
                   {job.company}
                   <span className="ml-3 hidden align-middle text-sm text-ink-muted sm:inline">
                     {job.title}
@@ -296,7 +296,7 @@ function Experience() {
                     {job.title}
                   </span>
                 </span>
-                <span className="field-note col-span-3 justify-self-end text-ink-muted">
+                <span className="field-note col-span-5 justify-self-end whitespace-nowrap text-ink-muted sm:col-span-3">
                   {job.start}&ndash;{job.end}
                 </span>
               </a>
