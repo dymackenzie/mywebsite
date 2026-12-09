@@ -1,18 +1,23 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import Image from 'next/image'
 import { motion, useReducedMotion } from 'motion/react'
 import { CinematicClip } from '@/components/ui/cinematic-clip'
 import { FieldLabel } from '@/components/ui/field-label'
 import { LazyVideo } from '@/components/ui/lazy-video'
+import { useSplashGone } from '@/components/ui/loader'
+import { Print } from '@/components/ui/print'
+import { Typed } from '@/components/ui/typed'
+import { Words } from '@/components/ui/words'
 import { HERO_CLIP, STORY_CLIPS, WORK_EXPERIENCE } from '@/app/data'
 import { cldPoster, cldVideo } from '@/lib/cloudinary'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
 function clip(id: string) {
-  return STORY_CLIPS.find((c) => c.id === id)!
+  const index = STORY_CLIPS.findIndex((c) => c.id === id)
+  return { ...STORY_CLIPS[index], index }
 }
 
 /**
@@ -33,6 +38,7 @@ export default function Home() {
 
 function Hero() {
   const reduce = useReducedMotion()
+  const ready = useSplashGone()
   const poster = HERO_CLIP.poster ?? cldPoster(HERO_CLIP.src, { width: 1280 })
 
   // Wait one tick to learn the viewport, then ask Cloudinary for a matching
@@ -69,15 +75,11 @@ function Hero() {
         <div className="pointer-events-none absolute inset-0 bg-ink/30" />
 
         <div className="absolute inset-0 flex items-center justify-center p-6">
-          <h1 className="text-center font-serif text-[clamp(1.75rem,4.5vw,3.25rem)] font-medium leading-[1.1] text-parchment">
-            <motion.span
-              className="block"
-              initial={reduce ? false : { opacity: 0, y: '0.4em' }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
-            >
-              Hi, I&apos;m Mackenzie
-            </motion.span>
+          <h1
+            className="text-center font-serif text-[clamp(1.75rem,4.5vw,3.25rem)] font-medium leading-[1.1] text-parchment"
+            style={{ '--typed-start': '450ms' } as CSSProperties}
+          >
+            <Typed text="Hi, I'm Mackenzie" play={ready} />
           </h1>
         </div>
       </motion.div>
@@ -102,46 +104,49 @@ function About() {
 
   return (
     <section className="mx-auto mt-28 max-w-screen-md px-6">
-      <motion.div
-        initial={reduce ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.8, ease: EASE }}
-        className="grid grid-cols-1 items-center gap-8 sm:grid-cols-5 sm:gap-10"
-      >
+      <div className="grid grid-cols-1 items-center gap-8 sm:grid-cols-5 sm:gap-10">
         <div className="sm:col-span-3">
           <FieldLabel index="02">Portrait</FieldLabel>
           <h2 className="mt-5 font-serif text-3xl text-ink md:text-4xl">
-            Two things I can do that can change the world:
+            <Words text="Two things I can do that can change the world:" />
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            Stories, when told right, can change a person&apos;s mind and
-            problems, when fixed, can change a person&apos;s direction.
-          </p>
-          <p className="mt-4 text-base leading-relaxed text-ink-muted">
-            I believe everything is better in moderation, so while not working I
-            love to hike, run, photograph, boulder, and live life to its
-            fullest. What you&apos;ll find here is the residue of that &mdash;
-            the films, photographs, and things I&apos;ve built along the way.
-          </p>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
+          >
+            <p className="mt-4 text-base leading-relaxed text-ink-muted">
+              Stories, when told right, can change a person&apos;s mind and
+              problems, when fixed, can change a person&apos;s direction.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-ink-muted">
+              I believe everything is better in moderation, so while not working I
+              love to hike, run, photograph, boulder, and live life to its
+              fullest. What you&apos;ll find here is the residue of that &mdash;
+              the films, photographs, and things I&apos;ve built along the way.
+            </p>
+          </motion.div>
         </div>
 
-        <motion.div
-          whileHover={reduce ? undefined : { scale: 1.03, rotate: -1.5 }}
-          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-          data-cursor="view"
-          className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/5 sm:col-span-2"
-        >
-          <Image
-            src="/profile.jpg"
-            alt="Mackenzie Dy standing in the mountains under a cloudy sky"
-            fill
-            priority
-            className="object-cover"
-            sizes="(min-width: 768px) 300px, 100vw"
-          />
-        </motion.div>
-      </motion.div>
+        <Print className="rounded-2xl sm:col-span-2">
+          <motion.div
+            whileHover={reduce ? undefined : { scale: 1.03, rotate: -1.5 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+            data-cursor="view"
+            className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/5"
+          >
+            <Image
+              src="/profile.jpg"
+              alt="Mackenzie Dy standing in the mountains under a cloudy sky"
+              fill
+              priority
+              className="object-cover"
+              sizes="(min-width: 768px) 300px, 100vw"
+            />
+          </motion.div>
+        </Print>
+      </div>
     </section>
   )
 }
@@ -164,23 +169,6 @@ function GhostNumeral({
   )
 }
 
-/** A quiet paragraph woven between the chapters. */
-function Words({ children }: { children: React.ReactNode }) {
-  const reduce = useReducedMotion()
-
-  return (
-    <motion.p
-      initial={reduce ? false : { opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.8, ease: EASE }}
-      className="mx-auto max-w-xl text-center text-lg leading-relaxed text-ink-muted"
-    >
-      {children}
-    </motion.p>
-  )
-}
-
 /**
  * The clip chapters are desktop-only. Phones don't autoplay muted loops
  * reliably and the clips are most of the page weight, so below 768px the
@@ -199,24 +187,20 @@ function Chapters() {
             <CinematicClip
               {...clip('peak')}
               width={720}
-              captionBelow
               className="col-span-12 aspect-[4/5] sm:col-span-7"
             />
             <CinematicClip
               {...clip('trail')}
               width={540}
-              captionBelow
               className="col-span-12 aspect-[3/4] sm:col-span-5 sm:mb-10"
             />
           </div>
         </div>
       </section>
 
-      <Words>
-        &ldquo;That is perhaps the most solid advice I have, by the way &mdash;
-        show the inside of your head in public, so people can see if they would
-        like to live in there.&rdquo;
-      </Words>
+      <p className="mx-auto max-w-xl text-center text-lg leading-relaxed text-ink-muted">
+        <Words text="“That is perhaps the most solid advice I have, by the way — show the inside of your head in public, so people can see if they would like to live in there.”" />
+      </p>
 
       <section className="relative hidden overflow-visible md:block">
         <GhostNumeral className="-right-10 -top-24 sm:-right-20">04</GhostNumeral>
@@ -225,7 +209,6 @@ function Chapters() {
           <CinematicClip
             {...clip('river')}
             width={720}
-            captionBelow
             className="mx-auto mt-8 aspect-video w-full sm:w-3/4"
           />
         </div>
@@ -239,13 +222,11 @@ function Chapters() {
             <CinematicClip
               {...clip('run')}
               width={720}
-              captionBelow
               className="col-span-12 aspect-video sm:col-span-7 sm:mt-10"
             />
             <CinematicClip
               {...clip('climb')}
               width={540}
-              captionBelow
               className="col-span-12 aspect-[4/5] sm:col-span-5"
             />
           </div>
