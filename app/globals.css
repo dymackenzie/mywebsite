@@ -185,6 +185,21 @@
     text-stroke: 1.25px var(--color-clay-400);
   }
 
+  /* Without JS the splash would never lift, so it lifts itself late. */
+  @keyframes splash-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* The splash's name. CSS so it shows before the page hydrates. */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   /* A thin measured rule with a tick at the start — the recurring editorial
      divider that reads like the margin of a field journal. */
   .field-rule {
