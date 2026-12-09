@@ -5,6 +5,7 @@ import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { Cursor } from '@/components/ui/cursor'
 import { Loader } from '@/components/ui/loader'
+import { WEBSITE_URL } from '@/lib/constants'
 import 'lenis/dist/lenis.css'
 import './globals.css'
 
@@ -43,10 +44,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mackenziedy.com/'),
-  alternates: {
-    canonical: '/',
-  },
+  metadataBase: new URL(WEBSITE_URL),
   title: {
     default: 'Mackenzie Dy',
     template: '%s | Mackenzie Dy',
@@ -54,14 +52,14 @@ export const metadata: Metadata = {
   description:
     'The headspace of Mackenzie Dy. Come look inside my brain and see what I am up to.',
   keywords: ['Mackenzie Dy', 'portfolio', 'blog', 'projects'],
-  authors: [{ name: 'Mackenzie Dy', url: 'https://mackenziedy.com' }],
+  authors: [{ name: 'Mackenzie Dy', url: WEBSITE_URL }],
   twitter: {
     card: 'summary_large_image',
     creator: '@mackenziedy',
   },
   openGraph: {
     type: 'website',
-    url: 'https://mackenziedy.com',
+    url: WEBSITE_URL,
     title: 'Mackenzie Dy',
     description:
       'The headspace of Mackenzie Dy. Come look inside my brain and see what I am up to.',
