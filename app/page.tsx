@@ -9,6 +9,7 @@ import { LazyVideo } from '@/components/ui/lazy-video'
 import { useSplashGone } from '@/components/ui/loader'
 import { Print } from '@/components/ui/print'
 import { Typed } from '@/components/ui/typed'
+import { VideoLightbox } from '@/components/ui/video-lightbox'
 import { Words } from '@/components/ui/words'
 import { HERO_CLIP, STORY_CLIPS, WORK_EXPERIENCE } from '@/app/data'
 import { cldPoster, cldVideo } from '@/lib/cloudinary'
@@ -39,6 +40,7 @@ export default function Home() {
 function Hero() {
   const reduce = useReducedMotion()
   const ready = useSplashGone()
+  const [reelOpen, setReelOpen] = useState(false)
   const poster = HERO_CLIP.poster ?? cldPoster(HERO_CLIP.src, { width: 1280 })
 
   // Wait one tick to learn the viewport, then ask Cloudinary for a matching
@@ -48,23 +50,25 @@ function Hero() {
     setDeliveryWidth(window.innerWidth >= 768 ? 1440 : 720)
   }, [])
 
+  // The big player gets the same file as the loop, so it starts from what's
+  // already downloaded, just with sound this time.
+  const reel =
+    deliveryWidth &&
+    cldVideo(HERO_CLIP.src, { width: deliveryWidth, quality: 'auto:good' })
+
   return (
     <section className="mx-auto max-w-screen-xl px-4 pt-6 sm:px-6 sm:pt-8">
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.1, ease: EASE }}
-        data-cursor="view"
         style={{ backgroundImage: `url(${poster})` }}
         className="relative h-[82vh] max-h-[860px] min-h-[480px] w-full overflow-hidden rounded-2xl bg-cover bg-center shadow-[0_2px_4px_rgba(40,35,28,0.08),0_40px_80px_-40px_rgba(40,35,28,0.6)] ring-1 ring-ink/5"
       >
-        {deliveryWidth && (
+        {reel && (
           <LazyVideo
             eager
-            src={cldVideo(HERO_CLIP.src, {
-              width: deliveryWidth,
-              quality: 'auto:good',
-            })}
+            src={reel}
             poster={poster}
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -82,6 +86,14 @@ function Hero() {
             <Typed text="Hi, I'm Mackenzie" play={ready} />
           </h1>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setReelOpen(true)}
+          aria-label="Play the reel with sound"
+          data-cursor="view"
+          className="absolute inset-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-parchment/80"
+        />
       </motion.div>
 
       <div className="mt-6 flex items-center gap-3">
@@ -95,6 +107,14 @@ function Hero() {
           &darr;
         </motion.span>
       </div>
+
+      {reelOpen && reel && (
+        <VideoLightbox
+          src={reel}
+          title="Reel"
+          onClose={() => setReelOpen(false)}
+        />
+      )}
     </section>
   )
 }
@@ -133,7 +153,6 @@ function About() {
           <motion.div
             whileHover={reduce ? undefined : { scale: 1.03, rotate: -1.5 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            data-cursor="view"
             className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl shadow-md ring-1 ring-ink/5"
           >
             <Image
