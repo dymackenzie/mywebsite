@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { FieldLabel } from '@/components/ui/field-label'
+import { Words } from '@/components/ui/words'
 
 type PageHeaderProps = {
   /** Two-digit index matching the nav order, e.g. "02". */
@@ -38,14 +39,18 @@ export function PageHeader({
 
       <div className="mt-5 flex items-end justify-between gap-4">
         <h1 className="font-serif text-4xl font-semibold leading-none text-ink sm:text-5xl">
-          {title}
+          <Words text={title} />
         </h1>
         {meta && (
           <span className="field-note shrink-0 pb-1 text-ink-faint">{meta}</span>
         )}
       </div>
 
-      {lead && <p className="mt-4 max-w-xl text-ink-muted">{lead}</p>}
+      {lead && (
+        <p className="mt-4 max-w-xl text-ink-muted">
+          <Words text={lead} />
+        </p>
+      )}
     </header>
   )
 }
