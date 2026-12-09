@@ -36,7 +36,7 @@ export function Header() {
   // The bar is solid rather than a frosted translucent one: `backdrop-filter`
   // makes the browser re-composite the strip on every scrolled frame.
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/60 bg-parchment">
+    <header className="sticky top-0 z-40 border-b border-stone-200/60 bg-white">
       <div className="mx-auto max-w-screen-xl px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between gap-3">
           <Link href="/" className="group flex items-center gap-3 leading-tight">

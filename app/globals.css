@@ -58,7 +58,7 @@
   }
 
   html {
-    background-color: var(--color-parchment);
+    background-color: #fff;
     /* Guard against transient horizontal scroll from slide-in animations and
        wide media. `clip` stops sideways scrolling without creating a scroll
        container, so sticky and smooth scrolling still work. */
@@ -71,32 +71,6 @@
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  /* Warm light and paper grain, so the parchment reads as a real surface.
-     This sits on its own fixed layer rather than on `body` with
-     background-attachment: fixed — that attachment drops the whole page onto
-     the main-thread scrolling path and was the bulk of the scroll stutter. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -20;
-    pointer-events: none;
-    background-image:
-      radial-gradient(
-        1100px 620px at 50% -8%,
-        rgba(111, 146, 97, 0.14),
-        transparent 60%
-      ),
-      radial-gradient(
-        900px 520px at 100% 105%,
-        rgba(193, 129, 78, 0.12),
-        transparent 55%
-      ),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.22'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, no-repeat, repeat, repeat;
   }
 
   h1,

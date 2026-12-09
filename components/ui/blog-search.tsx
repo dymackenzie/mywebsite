@@ -113,7 +113,7 @@ export function BlogSearch({ posts }: Props) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.97 }}
               transition={{ duration: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
-              className="w-full max-w-lg bg-parchment rounded-2xl shadow-2xl overflow-hidden"
+              className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden"
             >
               <div className="flex items-center gap-3 px-4 py-3 border-b border-stone-200/80">
                 <svg
