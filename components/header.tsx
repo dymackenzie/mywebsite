@@ -17,6 +17,10 @@ export function Header() {
   const shouldReduceMotion = useReducedMotion()
   const [open, setOpen] = useState(false)
 
+  // a post or a series still counts as being in its section
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`)
+
   useEffect(() => {
     setOpen(false)
   }, [pathname])
@@ -58,7 +62,7 @@ export function Header() {
           <nav className="hidden sm:block">
             <ul className="flex items-center gap-7">
               {NAV_LINKS.map(({ href, label }, i) => {
-                const isActive = pathname === href
+                const active = isActive(href)
                 return (
                   <li key={href}>
                     <Link
@@ -67,14 +71,14 @@ export function Header() {
                     >
                       <span
                         className={`field-note transition-colors duration-200 ${
-                          isActive ? 'text-moss-600' : 'text-ink-faint'
+                          active ? 'text-moss-600' : 'text-ink-faint'
                         }`}
                       >
                         0{i + 1}
                       </span>
                       <span
                         className={`link-underline text-sm transition-colors duration-200 ${
-                          isActive
+                          active
                             ? 'font-medium text-ink'
                             : 'text-ink-muted group-hover:text-ink'
                         }`}
@@ -134,7 +138,7 @@ export function Header() {
           >
             <ul className="mx-auto max-w-screen-xl px-4 py-2">
               {NAV_LINKS.map(({ href, label }, i) => {
-                const isActive = pathname === href
+                const active = isActive(href)
                 return (
                   <li key={href}>
                     <Link
@@ -144,14 +148,14 @@ export function Header() {
                     >
                       <span
                         className={`field-note ${
-                          isActive ? 'text-moss-600' : 'text-ink-faint'
+                          active ? 'text-moss-600' : 'text-ink-faint'
                         }`}
                       >
                         0{i + 1}
                       </span>
                       <span
                         className={`text-base transition-colors duration-200 ${
-                          isActive ? 'font-medium text-ink' : 'text-ink-muted'
+                          active ? 'font-medium text-ink' : 'text-ink-muted'
                         }`}
                       >
                         {label}
