@@ -1,16 +1,28 @@
+import Image, { type StaticImageData } from 'next/image'
 import { LikeButton } from '@/components/ui/like-button'
 import { formatDate } from '@/lib/date'
 import type { PostMeta } from '@/app/blog/posts'
+
+// Covers come in through the bundler so next/image knows their size up front.
+// The text no longer jumps when the picture lands, and the 1 MB original isn't
+// sent to a 720px column.
+// shortcut: covers have to live in public/blog, widen the folder here if that changes
+const covers = require.context('../../public/blog', false, /\.(jpe?g|png|webp)$/i)
+
+function coverImage(path: string) {
+  return covers<{ default: StaticImageData }>(`./${path.split('/').pop()}`).default
+}
 
 export function PostHeader({ meta }: { meta: PostMeta }) {
   return (
     <>
       {meta.cover && (
         <figure>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={meta.cover}
+          <Image
+            src={coverImage(meta.cover)}
             alt={meta.title}
+            sizes="(max-width: 768px) 100vw, 720px"
+            priority
             className="rounded-xl ring-1 ring-ink/5"
           />
         </figure>
