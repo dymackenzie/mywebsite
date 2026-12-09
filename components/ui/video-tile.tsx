@@ -3,9 +3,9 @@
 import Image from 'next/image'
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
-import { LazyVideo } from '@/components/ui/lazy-video'
+import { Print } from '@/components/ui/print'
 import { VideoLightbox } from '@/components/ui/video-lightbox'
-import { cldVideo } from '@/lib/cloudinary'
+import { formatDate } from '@/lib/date'
 
 type VideoTileProps = {
   title: string
@@ -13,13 +13,11 @@ type VideoTileProps = {
   date?: string
   /** Full YouTube URL, or empty for an Instagram entry. */
   youtube: string
-  /** Cloudinary muted loop. Falls back to the still below when absent. */
-  preview?: string
   poster?: string
   isInstagram?: boolean
   instagramUrl?: string
-  /** Set on the first tile so the above-the-fold still isn't lazy-loaded. */
-  priority?: boolean
+  /** Place in the grid. The first still isn't lazy-loaded, being above the fold. */
+  index?: number
 }
 
 function youtubeId(url: string) {
@@ -44,28 +42,15 @@ function youtubeThumbnail(id: string, step: number) {
   return `https://i.ytimg.com/vi/${id}/${quality}.jpg`
 }
 
-function formatDate(date?: string) {
-  if (!date) return ''
-  try {
-    return new Date(date).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-    })
-  } catch {
-    return date
-  }
-}
-
 export function VideoTile({
   title,
   description,
   date,
   youtube,
-  preview,
   poster,
   isInstagram = false,
   instagramUrl,
-  priority = false,
+  index = 0,
 }: VideoTileProps) {
   const reduce = useReducedMotion()
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -84,77 +69,69 @@ export function VideoTile({
 
   return (
     <>
-      <motion.button
-        onClick={open}
-        data-cursor="view"
-        className="group relative w-full overflow-hidden rounded-xl text-left ring-1 ring-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-moss-500"
-        style={{ aspectRatio: '16/9' }}
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: '-40px' }}
-        transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-        whileHover={reduce ? {} : { scale: 1.03, rotate: 0.3, zIndex: 10 }}
-      >
-        {preview ? (
-          <LazyVideo
-            src={cldVideo(preview, { width: 800 })}
-            poster={still}
-            stillOnMobile
-            className="absolute inset-0 h-full w-full rounded-xl object-cover"
-          />
-        ) : still ? (
-          <Image
-            src={still}
-            alt={title}
-            fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            priority={priority}
-            onError={() =>
-              setThumbStep((step) =>
-                Math.min(step + 1, THUMBNAIL_QUALITIES.length - 1)
-              )
-            }
-            className="rounded-xl object-cover"
-          />
-        ) : (
-          <div className="absolute inset-0 rounded-xl bg-stone-300" />
-        )}
-
-        <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-        <div className="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-          {date && (
-            <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-parchment/60">
-              {formatDate(date)}
-            </p>
+      <Print index={index} className="rounded-xl">
+        <motion.button
+          onClick={open}
+          data-cursor="view"
+          className="group relative block w-full overflow-hidden rounded-xl text-left ring-1 ring-ink/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-moss-500"
+          style={{ aspectRatio: '16/9' }}
+          whileHover={reduce ? {} : { scale: 1.03, rotate: 0.3, zIndex: 10 }}
+        >
+          {still ? (
+            <Image
+              src={still}
+              alt={title}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              priority={index === 0}
+              onError={() =>
+                setThumbStep((step) =>
+                  Math.min(step + 1, THUMBNAIL_QUALITIES.length - 1)
+                )
+              }
+              className="rounded-xl object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 rounded-xl bg-stone-300" />
           )}
-          <p className="mt-1.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-parchment">
-            {title}
-          </p>
-          {description && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-parchment/70">
-              {description}
-            </p>
-          )}
-        </div>
 
-        {!isInstagram && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-parchment/20 backdrop-blur-sm">
-              <svg
-                className="ml-0.5 h-5 w-5 text-parchment"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </div>
+          <div className="absolute inset-0 rounded-xl bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <div className="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+            {date && (
+              <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-parchment/60">
+                {formatDate(date, { year: 'numeric', month: 'short' })}
+              </p>
+            )}
+            <p className="mt-1.5 line-clamp-2 font-serif text-sm font-medium leading-snug text-parchment">
+              {title}
+            </p>
+            {description && (
+              <p className="mt-0.5 line-clamp-1 text-xs text-parchment/70">
+                {description}
+              </p>
+            )}
           </div>
-        )}
-      </motion.button>
 
-      {lightboxOpen && youtube && (
+          {!isInstagram && (
+            <div className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-parchment/20 backdrop-blur-sm">
+                <svg
+                  className="ml-0.5 h-5 w-5 text-parchment"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </div>
+            </div>
+          )}
+        </motion.button>
+      </Print>
+
+      {lightboxOpen && id && (
         <VideoLightbox
-          youtubeId={youtube}
+          youtubeId={id}
+          title={title}
           onClose={() => setLightboxOpen(false)}
         />
       )}

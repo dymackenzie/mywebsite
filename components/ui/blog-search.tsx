@@ -48,6 +48,16 @@ export function BlogSearch({ posts }: Props) {
     }
   }, [open])
 
+  // The page behind stays put while the box is open. On <html>, see use-modal.
+  useEffect(() => {
+    if (!open) return
+    const root = document.documentElement
+    root.style.overflow = 'hidden'
+    return () => {
+      root.style.overflow = ''
+    }
+  }, [open])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && open) closeModal()
@@ -132,7 +142,11 @@ export function BlogSearch({ posts }: Props) {
                 </button>
               </div>
 
-              <ul className="max-h-[50vh] overflow-y-auto py-2" role="listbox">
+              <ul
+                data-lenis-prevent
+                className="max-h-[50vh] overflow-y-auto py-2"
+                role="listbox"
+              >
                 {filtered.length === 0 && (
                   <li className="px-4 py-6 text-center text-sm text-ink-faint">
                     No results

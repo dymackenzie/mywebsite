@@ -1,8 +1,11 @@
-'use client'
-
+import type { Metadata } from 'next'
 import { VideoTile } from '@/components/ui/video-tile'
 import { VIDEOS } from '@/app/data'
 import { PageHeader } from '@/components/ui/page-header'
+
+export const metadata: Metadata = {
+  title: 'Videos',
+}
 
 export default function VideosPage() {
   return (
@@ -21,12 +24,11 @@ export default function VideosPage() {
           return (
             <VideoTile
               key={video.id}
-              priority={index === 0}
+              index={index}
               title={video.title}
               description={video.description}
               date={video.date}
               youtube={isInstagram ? '' : video.youtube}
-              preview={video.preview}
               poster={video.poster}
               isInstagram={isInstagram}
               instagramUrl={isInstagram ? video.youtube : undefined}

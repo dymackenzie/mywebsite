@@ -1,6 +1,3 @@
-import { readdirSync } from 'node:fs'
-import { join } from 'node:path'
-
 export type PostMeta = {
   title: string
   description: string
@@ -8,8 +5,6 @@ export type PostMeta = {
   uid: string
   tags?: string[]
   cover?: string
-  pinned?: boolean
-  featuredMain?: boolean
 }
 
 export type Post = PostMeta & {
@@ -24,43 +19,40 @@ export type Post = PostMeta & {
 export function definePost(meta: PostMeta) {
   return {
     ...meta,
+    // Next replaces the layout's whole openGraph block with this one instead of
+    // merging them, so the picture has to be passed again here.
     openGraph: {
       title: meta.title,
       description: meta.description,
+      type: 'article' as const,
+      images: meta.cover ? [meta.cover] : undefined,
     },
   }
 }
 
-const POSTS_DIR = join(process.cwd(), 'app', 'blog', '(post)')
+// Bundled instead of read off disk, so the likes route can check a post id at
+// runtime too, where the app folder isn't deployed.
+const files = require.context('./(post)', true, /^\.\/[^/]+\/page\.mdx$/)
 
 /**
- * Read every post under `app/blog/(post)/<slug>/page.mdx`, pulling its listing
- * data straight from the `metadata` export so adding a post is just one file.
+ * Every post under `app/blog/(post)/<slug>/page.mdx`, with its listing data
+ * pulled straight from the `metadata` export so adding a post is just one file.
  */
 export async function getPosts(): Promise<Post[]> {
-  const slugs = readdirSync(POSTS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-
-  const posts = await Promise.all(
-    slugs.map(async (slug) => {
-      const { metadata } = (await import(`./(post)/${slug}/page.mdx`)) as {
-        metadata: PostMeta
-      }
-      return {
-        title: metadata.title,
-        description: metadata.description,
-        date: metadata.date,
-        uid: metadata.uid,
-        tags: metadata.tags,
-        cover: metadata.cover,
-        pinned: metadata.pinned,
-        featuredMain: metadata.featuredMain,
-        slug,
-        link: `/blog/${slug}`,
-      }
-    })
-  )
+  const posts = files.keys().map((key) => {
+    const slug = key.split('/')[1]
+    const { metadata } = files<{ metadata: PostMeta }>(key)
+    return {
+      title: metadata.title,
+      description: metadata.description,
+      date: metadata.date,
+      uid: metadata.uid,
+      tags: metadata.tags,
+      cover: metadata.cover,
+      slug,
+      link: `/blog/${slug}`,
+    }
+  })
 
   return posts.sort(
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()

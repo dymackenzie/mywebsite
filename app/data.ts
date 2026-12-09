@@ -32,10 +32,8 @@ type Video = {
   title: string
   description?: string
   youtube: string
-  thumbnail?: string
   date?: string
   id: string
-  preview?: string
   poster?: string
 }
 
@@ -122,7 +120,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/YXflQSEUUik',
     date: '2026-07-10',
     id: 'video12',
-    preview: '',
     // Uploaded under 720p, so YouTube never generated a `maxresdefault` and the
     // tile 404'd before falling back. `sddefault` is the sharpest one it has.
     poster: 'https://i.ytimg.com/vi/YXflQSEUUik/sddefault.jpg',
@@ -133,7 +130,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/oDpwF3i9SDU',
     date: '2026-06-11',
     id: 'video11',
-    preview: '',
     poster: '',
   },
   {
@@ -142,7 +138,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://www.instagram.com/p/DWZn5cEkk4m/',
     date: '2026-03-27',
     id: 'video10',
-    preview: '',
     poster: '/posters/hiring.png',
   },
   {
@@ -151,7 +146,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/zTsglLJ3bG8',
     date: '2026-03-08',
     id: 'video9',
-    preview: '',
     poster: '',
   },
   {
@@ -160,7 +154,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/ae8lVaB7HTQ',
     date: '2026-01-18',
     id: 'video8',
-    preview: '',
     poster: '',
   },
   {
@@ -169,7 +162,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/27IG3CToopw',
     date: '2026-01-08',
     id: 'video7',
-    preview: '',
     poster: '',
   },
   {
@@ -178,7 +170,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/x0zixcHCqwE',
     date: '2025-11-16',
     id: 'video6',
-    preview: '',
     poster: '',
   },
   {
@@ -188,7 +179,6 @@ export const VIDEOS: Video[] = [
       'https://www.instagram.com/reel/DQIyMmDkVMn/?utm_source=ig_web_button_share_sheet&igsh=MzRlODBiNWFlZA%3D%3D',
     date: '2025-10-22',
     id: 'video5',
-    preview: '',
     poster: '/posters/pizza.png',
   },
   {
@@ -197,7 +187,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/mDu2dlZc2hM',
     date: '2025-06-27',
     id: 'video4',
-    preview: '',
     poster: '',
   },
   {
@@ -206,7 +195,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/mqJv5trdNSM',
     date: '2025-05-08',
     id: 'video3',
-    preview: '',
     poster: '',
   },
   {
@@ -215,7 +203,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/Sa-1iTL6eyA',
     date: '2025-04-09',
     id: 'video2',
-    preview: '',
     poster: '',
   },
   {
@@ -224,7 +211,6 @@ export const VIDEOS: Video[] = [
     youtube: 'https://youtu.be/6JOTPnZS-cM',
     date: '2025-01-07',
     id: 'video1',
-    preview: '',
     poster: '',
   },
 ]
@@ -275,7 +261,6 @@ export const WORK_EXPERIENCE: WorkExperience[] = [
 export const HERO_CLIP: CinematicClip = {
   id: 'hero-dawn',
   src: 'https://res.cloudinary.com/dy5qhfyed/video/upload/v1780305038/assorted_clips_ixrmdi.mp4',
-  caption: '',
 }
 
 export const STORY_CLIPS: CinematicClip[] = [
@@ -284,7 +269,6 @@ export const STORY_CLIPS: CinematicClip[] = [
   { id: 'river', src: 'https://res.cloudinary.com/dy5qhfyed/video/upload/v1780305010/water_bt6k8l.mp4', caption: 'where the water runs' },
   { id: 'run', src: 'https://res.cloudinary.com/dy5qhfyed/video/upload/v1780305016/moving_hknj04.mp4', caption: 'keep moving' },
   { id: 'climb', src: 'https://res.cloudinary.com/dy5qhfyed/video/upload/v1780305020/climb_v8shlq.mp4', caption: 'a little higher' },
-  { id: 'sunset', src: 'https://res.cloudinary.com/dy5qhfyed/video/upload/v1780305009/golden_nwti9d.mp4', caption: 'golden hour' },
 ]
 
 export const SOCIAL_LINKS: SocialLink[] = [

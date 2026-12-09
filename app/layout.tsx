@@ -1,11 +1,22 @@
 import type { Metadata, Viewport } from 'next'
 import { Fraunces, Inter, IBM_Plex_Mono } from 'next/font/google'
-import { ThemeProvider } from 'next-themes'
+import { ReactLenis } from 'lenis/react'
 import { Header } from '@/components/header'
 import { Footer } from '@/components/footer'
 import { Cursor } from '@/components/ui/cursor'
 import { Loader } from '@/components/ui/loader'
+import { WEBSITE_URL } from '@/lib/constants'
+import 'lenis/dist/lenis.css'
 import './globals.css'
+
+// autoToggle pauses the smoothing whenever <html> is locked (loader,
+// lightboxes), and anchors keeps "Back to top" working through it.
+// shortcut: autoToggle needs Safari 17.4+ / Firefox 129+, call lenis.stop() from the lightboxes if older browsers matter
+const SMOOTH_SCROLL = {
+  autoToggle: true,
+  anchors: true,
+  stopInertiaOnNavigate: true,
+}
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -33,10 +44,7 @@ export const viewport: Viewport = {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://mackenziedy.com/'),
-  alternates: {
-    canonical: '/',
-  },
+  metadataBase: new URL(WEBSITE_URL),
   title: {
     default: 'Mackenzie Dy',
     template: '%s | Mackenzie Dy',
@@ -44,14 +52,14 @@ export const metadata: Metadata = {
   description:
     'The headspace of Mackenzie Dy. Come look inside my brain and see what I am up to.',
   keywords: ['Mackenzie Dy', 'portfolio', 'blog', 'projects'],
-  authors: [{ name: 'Mackenzie Dy', url: 'https://mackenziedy.com' }],
+  authors: [{ name: 'Mackenzie Dy', url: WEBSITE_URL }],
   twitter: {
     card: 'summary_large_image',
     creator: '@mackenziedy',
   },
   openGraph: {
     type: 'website',
-    url: 'https://mackenziedy.com',
+    url: WEBSITE_URL,
     title: 'Mackenzie Dy',
     description:
       'The headspace of Mackenzie Dy. Come look inside my brain and see what I am up to.',
@@ -71,17 +79,15 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
       className={`${fraunces.variable} ${inter.variable} ${plexMono.variable}`}
     >
-      <body id="top" suppressHydrationWarning className="bg-parchment text-ink min-h-screen flex flex-col">
-        <ThemeProvider attribute="class" forcedTheme="light">
-          <Loader />
-          <Cursor />
-          <Header />
-          <main className="flex-1 overflow-x-clip">{children}</main>
-          <Footer />
-        </ThemeProvider>
+      <body id="top" className="bg-parchment text-ink min-h-screen flex flex-col">
+        <ReactLenis root options={SMOOTH_SCROLL} />
+        <Loader />
+        <Cursor />
+        <Header />
+        <main className="flex-1 overflow-x-clip">{children}</main>
+        <Footer />
       </body>
     </html>
   )

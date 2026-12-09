@@ -82,10 +82,7 @@ export function Cursor() {
   if (!enabled) return null
 
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none fixed inset-0 z-[100] hidden md:block"
-    >
+    <div aria-hidden className="pointer-events-none fixed inset-0 z-[100]">
       <motion.div
         className="absolute left-0 top-0"
         style={{ x: ringX, y: ringY }}
@@ -113,7 +110,7 @@ export function Cursor() {
           />
 
           <AnimatePresence>
-            {variant === 'view' && (
+            {variant === 'view' && visible && (
               <motion.span
                 initial={{ opacity: 0, scale: 0.6 }}
                 animate={{ opacity: 1, scale: 1 }}

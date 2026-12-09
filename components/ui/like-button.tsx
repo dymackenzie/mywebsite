@@ -34,14 +34,14 @@ export function LikeButton({ uid }: Props) {
     setAnimating(true)
     setTimeout(() => setAnimating(false), 600)
 
-    try {
-      localStorage.setItem(storageKey, '1')
-    } catch {}
-
+    // The heart is only remembered once the server has counted it. A degraded
+    // answer says 0 because it couldn't read the count, so keep our +1.
     try {
       const res = await fetch(`/api/likes/${uid}`, { method: 'POST' })
       const data = await res.json()
-      setCount(data.count ?? (count ?? 0) + 1)
+      if (!res.ok || data.degraded) return
+      setCount(data.count)
+      localStorage.setItem(storageKey, '1')
     } catch {}
   }
 

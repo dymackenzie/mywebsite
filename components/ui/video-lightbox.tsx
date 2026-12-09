@@ -1,35 +1,30 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useRef } from 'react'
+import { createPortal } from 'react-dom'
+import { useModal } from '@/lib/use-modal'
 
 type Props = {
-  youtubeId: string
+  /** A YouTube video id, played through YouTube's embed. */
+  youtubeId?: string
+  /** Or a video file, played as is, large, with sound and controls. */
+  src?: string
+  title: string
   onClose: () => void
 }
 
-function extractYouTubeId(url: string): string | null {
-  const match = url.match(/(?:youtu\.be\/|watch\?v=|embed\/)([A-Za-z0-9_-]{11})/)
-  return match ? match[1] : null
-}
+export function VideoLightbox({ youtubeId, src, title, onClose }: Props) {
+  const ref = useRef<HTMLDivElement>(null)
+  useModal(ref, { Escape: onClose })
 
-export function VideoLightbox({ youtubeId, onClose }: Props) {
-  const id = extractYouTubeId(youtubeId) ?? youtubeId
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
-
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4"
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      tabIndex={-1}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4 outline-none"
       onClick={onClose}
     >
       <button
@@ -40,17 +35,31 @@ export function VideoLightbox({ youtubeId, onClose }: Props) {
         &times;
       </button>
       <div
-        className="relative w-full max-w-4xl aspect-video"
+        className={`relative aspect-video w-full ${
+          // a file gets as big as the window allows, height included
+          src ? 'max-w-[min(80rem,calc((100dvh-6rem)*16/9))]' : 'max-w-4xl'
+        }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <iframe
-          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
-          title="YouTube video"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="absolute inset-0 h-full w-full rounded-xl"
-        />
+        {src ? (
+          <video
+            src={src}
+            controls
+            autoPlay
+            playsInline
+            className="absolute inset-0 h-full w-full rounded-xl bg-ink"
+          />
+        ) : (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&rel=0`}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full rounded-xl"
+          />
+        )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

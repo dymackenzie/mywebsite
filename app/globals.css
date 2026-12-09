@@ -1,6 +1,5 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
-@custom-variant dark (&:is(.dark *));
 
 @theme {
   /* Earthy palette */
@@ -59,7 +58,6 @@
   }
 
   html {
-    scroll-behavior: smooth;
     background-color: var(--color-parchment);
     /* Guard against transient horizontal scroll from slide-in animations and
        wide media. `clip` stops sideways scrolling without creating a scroll
@@ -109,10 +107,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-
     *,
     ::before,
     ::after {
@@ -183,12 +177,99 @@
     transform-origin: left;
   }
 
-  /* Stroke-only display type — used for the oversized ghost marquee band so
-     it reads as etched into the parchment rather than printed on it. */
-  .marquee-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--color-clay-400);
-    text-stroke: 1.25px var(--color-clay-400);
+  /* Typed text (components/ui/typed.tsx). Every letter is laid out from the
+     start so nothing shifts, then each one shows up on its turn. The caret
+     rides on the newest letter, blinks twice on the last one and goes. */
+  .typed > span {
+    position: relative;
+    opacity: 0;
+  }
+  .typed.play > span {
+    --typed-at: calc(var(--typed-start, 150ms) + var(--i) * 45ms);
+    animation: typed-in 0s var(--typed-at) forwards;
+  }
+  .typed.play > span::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    bottom: -0.2em;
+    width: max(2px, 0.055em);
+    height: 1.28em;
+    background: currentColor;
+    opacity: 0;
+    animation: typed-caret 45ms steps(1) var(--typed-at);
+  }
+  .typed.play > span:last-child::after {
+    animation: typed-blink 0.9s steps(1) var(--typed-at) 2;
+  }
+  @keyframes typed-in {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes typed-caret {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes typed-blink {
+    0%,
+    55% {
+      opacity: 1;
+    }
+    56%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* Word by word, left to right, grey into ink (components/ui/words.tsx). */
+  .words > span {
+    display: inline-block;
+    opacity: 0;
+    color: var(--color-ink-faint);
+    transform: translateY(0.2em);
+    transition:
+      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      color 1s ease;
+    transition-delay: calc(var(--i) * 70ms);
+  }
+  .words.in > span {
+    opacity: 1;
+    color: inherit;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typed > span,
+    .typed.play > span,
+    .words > span {
+      opacity: 1;
+      color: inherit;
+      transform: none;
+      animation: none;
+      transition: none;
+    }
+    .typed.play > span::after {
+      content: none;
+    }
+  }
+
+  /* Without JS the splash would never lift, so it lifts itself late. */
+  @keyframes splash-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  /* The splash's name. CSS so it shows before the page hydrates. */
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
 
   /* A thin measured rule with a tick at the start — the recurring editorial
