@@ -14,6 +14,10 @@ const eslintConfig = [
     "next/core-web-vitals",
     "next/typescript",
   ),
+  // `next lint` skipped these by itself, the ESLint CLI doesn't
+  {
+    ignores: [".next/**", "out/**", "build/**", "next-env.d.ts"],
+  },
 ];
 
 export default eslintConfig;
