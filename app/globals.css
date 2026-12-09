@@ -177,14 +177,6 @@
     transform-origin: left;
   }
 
-  /* Stroke-only display type — used for the oversized ghost marquee band so
-     it reads as etched into the parchment rather than printed on it. */
-  .marquee-outline {
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--color-clay-400);
-    text-stroke: 1.25px var(--color-clay-400);
-  }
-
   /* Typed text (components/ui/typed.tsx). Every letter is laid out from the
      start so nothing shifts, then each one shows up on its turn. The caret
      rides on the newest letter, blinks twice on the last one and goes. */

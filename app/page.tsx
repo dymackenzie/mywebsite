@@ -151,24 +151,6 @@ function About() {
   )
 }
 
-/** An oversized stroked numeral sitting behind a chapter, for depth. */
-function GhostNumeral({
-  children,
-  className = '',
-}: {
-  children: string
-  className?: string
-}) {
-  return (
-    <span
-      aria-hidden
-      className={`marquee-outline pointer-events-none absolute select-none font-serif text-[clamp(9rem,30vw,24rem)] font-semibold leading-none opacity-[0.18] ${className}`}
-    >
-      {children}
-    </span>
-  )
-}
-
 /**
  * The clip chapters are desktop-only. Phones don't autoplay muted loops
  * reliably and the clips are most of the page weight, so below 768px the
@@ -180,7 +162,6 @@ function Chapters() {
   return (
     <div className="mx-auto mt-28 max-w-screen-md space-y-20 px-6">
       <section className="relative hidden overflow-visible md:block">
-        <GhostNumeral className="-left-10 -top-24 sm:-left-24">03</GhostNumeral>
         <div className="relative">
           <FieldLabel index="03">The ascent</FieldLabel>
           <div className="mt-8 grid grid-cols-12 items-end gap-5">
@@ -203,7 +184,6 @@ function Chapters() {
       </p>
 
       <section className="relative hidden overflow-visible md:block">
-        <GhostNumeral className="-right-10 -top-24 sm:-right-20">04</GhostNumeral>
         <div className="relative">
           <FieldLabel index="04">Midday</FieldLabel>
           <CinematicClip
@@ -215,7 +195,6 @@ function Chapters() {
       </section>
 
       <section className="relative hidden overflow-visible md:block">
-        <GhostNumeral className="-left-10 -top-28 sm:-left-20">05</GhostNumeral>
         <div className="relative">
           <FieldLabel index="05">The long afternoon</FieldLabel>
           <div className="mt-8 grid grid-cols-12 items-start gap-5">
@@ -241,7 +220,6 @@ function Experience() {
 
   return (
     <section className="relative mx-auto mt-28 max-w-screen-md overflow-visible px-6">
-      <GhostNumeral className="-right-8 -top-24 sm:-right-16">06</GhostNumeral>
       <div className="relative">
         <div className="mb-8 flex items-end justify-between">
           <FieldLabel index="06">Experience</FieldLabel>
