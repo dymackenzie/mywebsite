@@ -74,7 +74,7 @@ export function Loader() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}
-          className="fixed inset-0 z-[100] flex animate-[splash-out_0.6s_ease_4s_forwards] items-center justify-center bg-parchment"
+          className="fixed inset-0 z-[100] flex animate-[splash-out_0.6s_ease_4s_forwards] items-center justify-center bg-white"
         >
           <span
             ref={name}

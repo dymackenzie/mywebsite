@@ -40,7 +40,7 @@ const plexMono = IBM_Plex_Mono({
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#f7f4ee',
+  themeColor: '#fff',
 }
 
 export const metadata: Metadata = {
@@ -81,7 +81,7 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${inter.variable} ${plexMono.variable}`}
     >
-      <body id="top" className="bg-parchment text-ink min-h-screen flex flex-col">
+      <body id="top" className="bg-white text-ink min-h-screen flex flex-col">
         <ReactLenis root options={SMOOTH_SCROLL} />
         <Loader />
         <Cursor />
