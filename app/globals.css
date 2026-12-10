@@ -59,6 +59,8 @@
 
   html {
     background-color: #fff;
+    /* keeps the page the same width when a menu or lightbox locks scrolling */
+    scrollbar-gutter: stable;
     /* Guard against transient horizontal scroll from slide-in animations and
        wide media. `clip` stops sideways scrolling without creating a scroll
        container, so sticky and smooth scrolling still work. */
@@ -308,4 +310,32 @@
       cursor: text;
     }
   }
+}
+
+/* The page drop menu (components/header.tsx). The open page is cut down to
+   what was on screen, then shrinks into a card at the bottom. Unlayered so it
+   beats the body's bg utility. The clip stays on until the page has grown
+   back, or the whole long page flashes up scaled down. */
+#page {
+  transform-origin: 50% var(--drop-origin, 0);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.drop-clip,
+html.drop-clip body {
+  background-color: var(--color-stone-100);
+}
+html.drop-clip #page {
+  background-color: var(--color-white);
+  clip-path: inset(var(--drop-top) 0 var(--drop-bottom) 0 round 48px);
+}
+html.drop-open #page {
+  transform: translateY(34vh) scale(0.52);
+}
+@media (min-width: 640px) {
+  html.drop-open #page {
+    transform: translateY(46vh) scale(0.42);
+  }
+}
+html.drop-instant #page {
+  transition: none;
 }

@@ -24,7 +24,11 @@ export function useModal(
     const root = document.documentElement
     const prevOverflow = root.style.overflow
     const opener = document.activeElement as HTMLElement | null
-    const behind = [...document.body.children].filter((el) => el !== dialog)
+    // the route announcer stays readable, or a page change behind the dialog
+  // never gets read out
+  const behind = [...document.body.children].filter(
+    (el) => el !== dialog && el.localName !== 'next-route-announcer'
+  )
 
     // Locked on <html>, not <body>: html already sets overflow-x, so the
     // browser takes the page's scrolling from there and ignores a lock on body.
