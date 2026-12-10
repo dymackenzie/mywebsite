@@ -1,37 +1,94 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useLenis } from 'lenis/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react'
+import { useModal } from '@/lib/use-modal'
 
 const NAV_LINKS = [
-  { href: '/blog', label: 'Writings' },
-  { href: '/gallery', label: 'Photographs' },
-  { href: '/videos', label: 'Videos' },
-  { href: '/projects', label: 'Projects' },
+  { href: '/blog', label: 'Writings', cloth: '#1f3a52' },
+  { href: '/gallery', label: 'Photographs', cloth: '#304928' },
+  { href: '/videos', label: 'Videos', cloth: '#94492e' },
+  { href: '/projects', label: 'Projects', cloth: '#3f5357' },
 ]
 
-export function Header() {
+const EASE = [0.22, 1, 0.36, 1] as const
+
+type Menu = Record<string, { count: string; image?: string }>
+
+// Cut the page down to what's on screen before it shrinks, so the card shows
+// what you were looking at and nothing jumps when it grows back.
+function pinPage(page: HTMLElement) {
+  const top = window.scrollY
+  const bottom = Math.max(0, page.offsetHeight - top - window.innerHeight)
+  page.style.setProperty('--drop-top', `${top}px`)
+  page.style.setProperty('--drop-bottom', `${bottom}px`)
+  page.style.setProperty('--drop-origin', `${top + window.innerHeight / 2}px`)
+}
+
+export function Header({ menu }: { menu: Menu }) {
   const pathname = usePathname()
-  const shouldReduceMotion = useReducedMotion()
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const lenis = useLenis()
 
   // a post or a series still counts as being in its section
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`)
 
-  useEffect(() => {
-    setOpen(false)
-  }, [pathname])
+  useEffect(() => setMounted(true), [])
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+  const openMenu = () => {
+    const page = document.getElementById('page')
+    if (!page) return
+    // stop any smooth scroll still gliding, or the page keeps moving under the cut
+    lenis?.reset()
+    pinPage(page)
+    document.documentElement.classList.add('drop-clip')
+    // a frame later, so the clip is in place before the shrink starts
+    requestAnimationFrame(() =>
+      document.documentElement.classList.add('drop-open')
+    )
+    setOpen(true)
+  }
+
+  const close = useCallback(() => {
+    const root = document.documentElement
+    const page = document.getElementById('page')
+    root.classList.remove('drop-open')
+    setOpen(false)
+    if (!page) return
+
+    let timer = 0
+    const onEnd = (e: TransitionEvent) => {
+      if (e.target === page && e.propertyName === 'transform') unclip()
     }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    const unclip = () => {
+      page.removeEventListener('transitionend', onEnd)
+      clearTimeout(timer)
+      if (!root.classList.contains('drop-open')) root.classList.remove('drop-clip')
+    }
+    page.addEventListener('transitionend', onEnd)
+    timer = window.setTimeout(unclip, 700)
   }, [])
+
+  // A card was tapped. The new page starts at its top, so the card is re-cut
+  // there (with no transition) before it grows back.
+  useEffect(() => {
+    const root = document.documentElement
+    const page = document.getElementById('page')
+    if (!page || !root.classList.contains('drop-open')) return
+    window.scrollTo(0, 0)
+    root.classList.add('drop-instant')
+    pinPage(page)
+    void page.offsetHeight
+    root.classList.remove('drop-instant')
+    close()
+  }, [pathname, close])
 
   // The bar is solid rather than a frosted translucent one: `backdrop-filter`
   // makes the browser re-composite the strip on every scrolled frame.
@@ -59,115 +116,144 @@ export function Header() {
             </span>
           </Link>
 
-          <nav className="hidden sm:block">
-            <ul className="flex items-center gap-7">
-              {NAV_LINKS.map(({ href, label }, i) => {
-                const active = isActive(href)
-                return (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      className="group flex items-baseline gap-1.5"
-                    >
-                      <span
-                        className={`field-note transition-colors duration-200 ${
-                          active ? 'text-moss-600' : 'text-ink-faint'
-                        }`}
-                      >
-                        0{i + 1}
-                      </span>
-                      <span
-                        className={`link-underline text-sm transition-colors duration-200 ${
-                          active
-                            ? 'font-medium text-ink'
-                            : 'text-ink-muted group-hover:text-ink'
-                        }`}
-                      >
-                        {label}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            // on a phone the word would push the tagline onto two lines, so it's the icon alone there
+            onClick={openMenu}
             aria-expanded={open}
-            aria-controls="mobile-nav"
-            className="-mr-2 flex h-10 w-10 shrink-0 items-center justify-center text-ink-muted transition-colors hover:text-ink sm:hidden"
+            aria-haspopup="dialog"
+            className="field-note -mr-2 flex h-10 min-w-10 shrink-0 items-center justify-center gap-2 px-1 text-ink-muted transition-colors hover:text-ink sm:-mr-1 sm:h-auto sm:min-w-0 sm:py-2"
           >
-            <svg
-              className="h-6 w-6"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              strokeLinecap="round"
-            >
-              {open ? (
-                <>
-                  <path d="M6 6l12 12" />
-                  <path d="M18 6L6 18" />
-                </>
-              ) : (
-                <>
-                  <path d="M4 7h16" />
-                  <path d="M4 12h16" />
-                  <path d="M4 17h16" />
-                </>
-              )}
+            <span className="sr-only sm:not-sr-only">Menu</span>
+            <svg viewBox="0 0 12 12" className="h-3 w-3" fill="currentColor" aria-hidden>
+              <rect width="5" height="5" rx="1" />
+              <rect x="7" width="5" height="5" rx="1" />
+              <rect y="7" width="5" height="5" rx="1" />
+              <rect x="7" y="7" width="5" height="5" rx="1" />
             </svg>
           </button>
         </div>
       </div>
 
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.nav
-            id="mobile-nav"
-            key="mobile-nav"
-            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-t border-stone-200/60 sm:hidden"
-          >
-            <ul className="mx-auto max-w-screen-xl px-4 py-2">
-              {NAV_LINKS.map(({ href, label }, i) => {
-                const active = isActive(href)
-                return (
-                  <li key={href}>
-                    <Link
-                      href={href}
-                      onClick={() => setOpen(false)}
-                      className="flex items-baseline gap-3 py-3"
-                    >
-                      <span
-                        className={`field-note ${
-                          active ? 'text-moss-600' : 'text-ink-faint'
-                        }`}
-                      >
-                        0{i + 1}
-                      </span>
-                      <span
-                        className={`text-base transition-colors duration-200 ${
-                          active ? 'font-medium text-ink' : 'text-ink-muted'
-                        }`}
-                      >
-                        {label}
-                      </span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </motion.nav>
+      {mounted &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <MenuCards menu={menu} pathname={pathname} isActive={isActive} close={close} />
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </header>
+  )
+}
+
+const CARD: Variants = {
+  hidden: { opacity: 0, y: -60 },
+  shown: { opacity: 1, y: 0 },
+}
+
+/**
+ * The four sections as tall cards above the shrunk page, Writings first. Each
+ * one shows its count and a picture from that tab.
+ */
+function MenuCards({
+  menu,
+  pathname,
+  isActive,
+  close,
+}: {
+  menu: Menu
+  pathname: string
+  isActive: (href: string) => boolean
+  close: () => void
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduce = useReducedMotion()
+  useModal(ref, { Escape: close })
+
+  const timing = reduce ? { duration: 0 } : { duration: 0.5, ease: EASE }
+
+  return (
+    <motion.div
+      ref={ref}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Menu"
+      tabIndex={-1}
+      className="fixed inset-0 z-50 outline-none"
+      initial="hidden"
+      animate="shown"
+      exit="hidden"
+      variants={{
+        hidden: { transition: { staggerChildren: reduce ? 0 : 0.04, staggerDirection: -1 } },
+        shown: { transition: { staggerChildren: reduce ? 0 : 0.07 } },
+      }}
+    >
+      <button
+        type="button"
+        onClick={close}
+        className="field-note absolute right-4 top-5 z-10 p-1 text-ink-muted transition-colors hover:text-ink sm:right-8 sm:top-7"
+      >
+        Close <span aria-hidden>&times;</span>
+      </button>
+
+      <div className="absolute inset-x-4 top-[58px] grid grid-cols-4 gap-2 sm:inset-x-0 sm:top-20 sm:mx-auto sm:max-w-[980px] sm:gap-5 sm:px-6">
+        {NAV_LINKS.map(({ href, label, cloth }, i) => {
+          const card = menu[href]
+          return (
+            <motion.div key={href} variants={CARD} transition={timing}>
+              <Link
+                href={href}
+                // already here, so there's no route change to close the menu for us
+                onClick={(e) => {
+                  if (pathname === href) {
+                    e.preventDefault()
+                    close()
+                  }
+                }}
+                className={`relative flex h-[40vh] flex-col overflow-hidden rounded-md text-parchment shadow-[0_18px_26px_-18px_rgba(40,35,28,0.55)] focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ink sm:h-[52vh] ${
+                  isActive(href) ? 'ring-2 ring-moss-500 ring-offset-2 ring-offset-stone-100' : ''
+                }`}
+                style={{ backgroundColor: cloth }}
+              >
+                <span className="relative flex-1">
+                  <span className="field-note absolute left-2.5 top-2.5 text-[9px] text-parchment">
+                    0{i + 1}
+                  </span>
+                  <span className="absolute bottom-3 right-2 rotate-180 font-serif text-[21px] font-medium leading-none [writing-mode:vertical-rl] sm:right-3 sm:text-[length:min(34px,4.8vh)]">
+                    {label}
+                  </span>
+                  {card && (
+                    <span className="field-note absolute bottom-3 left-2.5 w-8 text-[7px] leading-normal text-parchment sm:text-[9px]">
+                      {card.count}
+                    </span>
+                  )}
+                </span>
+                {card?.image && (
+                  <span className="relative h-[36%]">
+                    <Image
+                      src={card.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 640px) 230px, 25vw"
+                      unoptimized={card.image.startsWith('http')}
+                      className="object-cover"
+                    />
+                  </span>
+                )}
+              </Link>
+            </motion.div>
+          )
+        })}
+      </div>
+
+      <button
+        type="button"
+        aria-label="Back to the page"
+        onClick={close}
+        className="absolute inset-x-0 bottom-0 h-[40vh] sm:h-[25vh]"
+      />
+    </motion.div>
   )
 }

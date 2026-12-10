@@ -280,4 +280,4 @@ export const SOCIAL_LINKS: SocialLink[] = [
   },
 ]
 
-export const EMAIL = 'mackenziedy@hotmail.com'
+export const EMAIL = 'mackenzie0dy@gmail.com'

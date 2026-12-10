@@ -17,8 +17,6 @@ export default function GalleryPage() {
   return (
     <div className="mx-auto max-w-screen-xl px-6 py-16">
       <PageHeader
-        index="02"
-        eyebrow="Gallery"
         title="Photographs"
         lead="Capturing life through my camera."
         meta={`${String(images.length).padStart(2, '0')} frames`}

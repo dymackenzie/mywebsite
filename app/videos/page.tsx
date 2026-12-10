@@ -11,8 +11,6 @@ export default function VideosPage() {
   return (
     <div className="mx-auto max-w-screen-xl px-4 py-16 sm:px-6">
       <PageHeader
-        index="03"
-        eyebrow="Reel"
         title="Videos"
         lead="A collection of videos I've shot and edited together."
         meta={`${String(VIDEOS.length).padStart(2, '0')} films`}
