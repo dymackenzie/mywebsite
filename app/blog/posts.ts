@@ -5,6 +5,8 @@ export type PostMeta = {
   uid: string
   tags?: string[]
   cover?: string
+  // cloth colour on the writings pile, lib/spine picks one if it's missing
+  spine?: string
 }
 
 export type Post = PostMeta & {
@@ -49,6 +51,7 @@ export async function getPosts(): Promise<Post[]> {
       uid: metadata.uid,
       tags: metadata.tags,
       cover: metadata.cover,
+      spine: metadata.spine,
       slug,
       link: `/blog/${slug}`,
     }

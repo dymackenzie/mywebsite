@@ -267,6 +267,29 @@
     width: 1px;
     background-color: var(--color-stone-400);
   }
+
+  /* A cloth spine for the books on the writings page: a faint light along
+     the top edge and the two pairs of thin lines near each end. Pairs with
+     `relative`. */
+  .spine {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  }
+  .spine::before,
+  .spine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    border-inline: 1px solid
+      color-mix(in srgb, var(--color-parchment) 32%, transparent);
+  }
+  .spine::before {
+    left: 9px;
+  }
+  .spine::after {
+    right: 9px;
+  }
 }
 
 @layer utilities {
