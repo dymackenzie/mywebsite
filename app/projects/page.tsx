@@ -14,8 +14,6 @@ export default function ProjectsPage() {
   return (
     <div className="mx-auto max-w-screen-xl px-6 py-16">
       <PageHeader
-        index="04"
-        eyebrow="Selected work"
         title="Projects"
         lead="Things I've built for the love of the game."
         meta={`${String(PROJECTS.length).padStart(2, '0')} builds`}

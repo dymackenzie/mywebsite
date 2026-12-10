@@ -18,8 +18,6 @@ export function BlogIndex({ posts }: { posts: Post[] }) {
   return (
     <div className="mx-auto max-w-screen-md px-6 py-16">
       <PageHeader
-        index="01"
-        eyebrow="Journal"
         title="Writings"
         lead="Thoughts worth keeping."
         meta={`${String(posts.length).padStart(2, '0')} entries`}

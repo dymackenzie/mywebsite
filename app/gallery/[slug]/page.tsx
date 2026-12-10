@@ -43,8 +43,6 @@ export default async function SeriesPage({ params }: Params) {
       </Link>
 
       <PageHeader
-        index="02"
-        eyebrow="Series"
         title={series.title}
         lead={series.blurb}
         meta={`${String(series.images.length).padStart(2, '0')} frames`}
